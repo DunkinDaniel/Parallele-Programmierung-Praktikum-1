@@ -16,4 +16,34 @@ std::vector<double> encodeAsOneHot(double value, std::size_t numClasses) {
     return encoded;
 }
 
+double dotProduct(const std::vector<double>& a, const std::vector<double>& b){
+    
+    //check if vectors have same size
+    if(a.size() != b.size()){
+        throw std::logic_error("size of vectors is not equal");
+    }
+    double dotProduct = 0;
+
+    for(std::size_t i = 0; i < a.size(); i++){
+        dotProduct = dotProduct + (a[i] * b[i]);
+    }
+
+    return dotProduct;
+}
+
+
+double sum(const std::vector<double>& values){
+
+    double sum = 0;
+
+    for(int i = 0; i < values.size(); i++){
+        sum = sum + values[i];
+    }
+
+    return sum;
+
+}
+
+
+
 }

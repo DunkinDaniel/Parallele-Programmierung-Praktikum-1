@@ -1,1 +1,25 @@
 #include <activation/Sigmoid.h>
+#include <cmath>
+
+namespace dnn{
+
+    double Sigmoid::activation(double x){
+
+        return 1/(1 + std::exp(-x));
+
+
+    }
+
+    double Sigmoid::activationBackwards(double x){
+
+        return activation(x) * (1 - activation(x));
+
+    }
+
+    std::string Sigmoid::getName()const{
+
+        return "sigmoid";
+
+    }
+
+}
