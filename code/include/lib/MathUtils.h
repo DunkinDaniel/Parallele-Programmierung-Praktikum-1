@@ -26,12 +26,13 @@ std::vector<double> normalize(const std::vector<T>& values){
        return normalizedVal;
     }
 
-    double maxVal =  0;
+    //define some start-value
+    double maxVal =  values[0];
     
 
     for(std::size_t i = 0; i < values.size(); i++){
 
-        double currentValue = std::abs(static_cast<double>(values[i]));
+        double currentValue = values[i];
 
         if(currentValue > maxVal){
             maxVal = currentValue;
