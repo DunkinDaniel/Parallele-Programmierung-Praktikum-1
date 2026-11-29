@@ -18,24 +18,36 @@ std::vector<double> encodeAsOneHot(double value, std::size_t numClasses);
 template<typename T>
 std::vector<double> normalize(const std::vector<T>& values){
     
-    //look at exceptions for empty vectors and vectors where max val is zero
-    if(values.empty()){
-        throw std::logic_error("cant perform operation on emtpy vector");
-    }
-
-    double maxVal =  static_cast<double>( * std::max_element(values.begin(), values.end()));
-    
-    if(maxVal == 0){
-        throw std::logic_error("cant divide by zero");
-    }
 
     std::vector<double> normalizedVal;
 
+    //if we get an empty vector we just return an empty vector
+    if(values.empty()){
+       return normalizedVal;
+    }
+
+    double maxVal =  0;
+    
+
     for(std::size_t i = 0; i < values.size(); i++){
 
-        normalizedVal.push_back(static_cast<double>(values[i])/maxVal);
+        double currentValue = std::abs(static_cast<double>(values[i]));
 
+        if(currentValue > maxVal){
+            maxVal = currentValue;
     }
+}
+
+    if(maxVal == 0){
+            throw std::logic_error("cant divide by zero");
+    }
+
+    for(std::size_t i = 0; i < values.size(); i++){
+        normalizedVal.push_back(static_cast<double>(values[i]) / maxVal);
+    }
+
+
+
     return normalizedVal;
 
 }
@@ -43,23 +55,25 @@ std::vector<double> normalize(const std::vector<T>& values){
 template<typename T>
 std::vector<double> normalize(const std::vector<T>& values, int maxValue){
        
-    //look at exceptions for empty vectors and if max val is zero
+    
+    std::vector<double> normalizedVal;
+
+     //if we get an empty vector we just return an empty vector
+    if(values.empty()){
+       return normalizedVal;
+    }
+
 
     if(maxValue == 0){
         throw std::logic_error("cant divide by zero");
     }
 
-    if(values.empty()){
-        throw std::logic_error("cant perform operation on emtpy vector");
+
+
+    for(std::size_t i = 0; i < values.size(); i++){
+        normalizedVal.push_back(static_cast<double>(values[i]) / maxValue);
     }
 
-
-    std::vector<double> normalizedVal;
-    for(std::size_t i = 0; i < values.size(); i++){
-
-        normalizedVal.push_back(static_cast<double>(values[i])/maxValue);
-
-    }    
      return normalizedVal;   
 
 }
