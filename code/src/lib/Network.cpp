@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <string>
 
 namespace dnn {
 
@@ -66,6 +67,34 @@ void Network::fullBackwardPropagation(const std::vector<double>& predictedOutput
     }
 }
 
+namespace {
+
+// Throws std::invalid_argument if any input does not match the first layer's input size or any
+// actual output does not match the last layer's output size.
+void checkLayerCompatibility(const std::vector<Layer*>& layers, const std::vector<std::vector<double>>& inputs,
+                             const std::vector<std::vector<double>>& actualOutputs, const char* caller) {
+    if (layers.empty()) {
+        return;
+    }
+    const std::vector<std::vector<double>>& firstWeights = layers.front()->getWeights();
+    const std::size_t inputSize = firstWeights.empty() ? 0 : firstWeights[0].size();
+    const std::size_t outputSize = layers.back()->getBias().size();
+    for (std::size_t i = 0; i < inputs.size(); ++i) {
+        if (inputs[i].size() != inputSize) {
+            throw std::invalid_argument(std::string(caller) + ": input " + std::to_string(i) + " has size " +
+                                        std::to_string(inputs[i].size()) + ", but the first layer expects " +
+                                        std::to_string(inputSize));
+        }
+        if (actualOutputs[i].size() != outputSize) {
+            throw std::invalid_argument(std::string(caller) + ": actual output " + std::to_string(i) + " has size " +
+                                        std::to_string(actualOutputs[i].size()) + ", but the last layer produces " +
+                                        std::to_string(outputSize));
+        }
+    }
+}
+
+}
+
 void Network::trainBatch(const std::vector<std::vector<double>>& inputs, const std::vector<std::vector<double>>& actualOutputs,
                          std::size_t batchSize, int epochs, double learningRate) {
     if (ownedLossFunction == nullptr) {
@@ -77,6 +106,7 @@ void Network::trainBatch(const std::vector<std::vector<double>>& inputs, const s
     if (batchSize == 0) {
         throw std::invalid_argument("trainBatch: batchSize must be non-zero");
     }
+    checkLayerCompatibility(layers, inputs, actualOutputs, "trainBatch");
 
 
     costHistory.clear();
@@ -118,6 +148,7 @@ double Network::computeAccuracy(const std::vector<std::vector<double>>& inputs, 
     if (inputs.empty() || inputs.size() != actualOutputs.size()) {
         throw std::invalid_argument("computeAccuracy: inputs/actualOutputs must be the same non-zero size");
     }
+    checkLayerCompatibility(layers, inputs, actualOutputs, "computeAccuracy");
 
     double totalCorrect = 0.0;
     for (std::size_t sample = 0; sample < inputs.size(); ++sample) {
