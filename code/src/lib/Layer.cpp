@@ -57,6 +57,52 @@ void Layer::forwardPropagation(const std::vector<double>& previousLayerOutput) {
     }
 }
 
+void Layer::backwardPropagation(const std::vector<double>& dActivationOutput, const std::vector<double>& previousLayerOutput) {
+    if (activationFunction == nullptr) {
+        throw std::logic_error("No activation function");
+    }
+
+    std::vector<double> dPreActivation(layerOutputSize, 0.0);
+
+    for (uint64_t i = 0; i < layerOutputSize; ++i) {
+        dPreActivation[i] = dActivationOutput[i] *
+            activationFunction->activationBackwards(preActivationOutput[i]);
+    }
+
+    dWeights.assign(layerOutputSize,
+                    std::vector<double>(layerInputSize, 0.0));
+
+    for (uint64_t i = 0; i < layerOutputSize; ++i) {
+        for (uint64_t j = 0; j < layerInputSize; ++j) {
+            dWeights[i][j] = dPreActivation[i] * previousLayerOutput[j];
+        }
+    }
+
+    dBias = dPreActivation;
+
+    for (uint64_t i = 0; i < layerOutputSize; ++i) {
+        for (uint64_t j = 0; j < layerInputSize; ++j) {
+            accumulatedDWeights[i][j] += dWeights[i][j];
+        }
+
+        accumulatedDBias[i] += dBias[i];
+    }
+
+    ++numProcessedSamples;
+
+    dPreviousLayerOutput.assign(layerInputSize, 0.0);
+
+    for (uint64_t j = 0; j < layerInputSize; ++j) {
+        std::vector<double> weightsColumn(layerOutputSize, 0.0);
+
+        for (uint64_t i = 0; i < layerOutputSize; ++i) {
+            weightsColumn[i] = weights[i][j];
+        }
+
+        dPreviousLayerOutput[j] = dotProduct(weightsColumn, dPreActivation);
+    }
+}
+
 uint64_t Layer::getId() const {
     return id;
 }
