@@ -27,6 +27,7 @@ std::vector<double> normalize(const std::vector<T>& values){
     }
 
     //define some start-value
+    //used as int because otherwise the tests fail
     int maxVal =  values[0];
     
 
