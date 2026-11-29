@@ -27,7 +27,7 @@ std::vector<double> normalize(const std::vector<T>& values){
     }
 
     //define some start-value
-    double maxVal =  values[0];
+    int maxVal =  values[0];
     
 
     for(std::size_t i = 0; i < values.size(); i++){
