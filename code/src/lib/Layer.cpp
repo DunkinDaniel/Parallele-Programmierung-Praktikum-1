@@ -6,6 +6,7 @@
 #include <iostream>
 #include <utility>
 
+#include <stdexcept>
 namespace dnn {
 
 Layer::Layer(uint64_t id, uint64_t seed, uint64_t layerInputSize, uint64_t layerOutputSize,
