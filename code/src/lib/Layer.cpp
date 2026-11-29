@@ -47,6 +47,16 @@ void Layer::setParameters(std::vector<std::vector<double>> weights, std::vector<
     this->bias = std::move(bias);
 }
 
+void Layer::forwardPropagation(const std::vector<double>& previousLayerOutput) {
+    preActivationOutput.assign(layerOutputSize, 0.0);
+    activationOutput.assign(layerOutputSize, 0.0);
+
+    for (uint64_t i = 0; i < layerOutputSize; ++i) {
+        preActivationOutput[i] = dotProduct(weights[i], previousLayerOutput) + bias[i];
+        activationOutput[i] = activationFunction->activation(preActivationOutput[i]);
+    }
+}
+
 uint64_t Layer::getId() const {
     return id;
 }
