@@ -103,6 +103,42 @@ void Layer::backwardPropagation(const std::vector<double>& dActivationOutput, co
     }
 }
 
+void Layer::updateParameters(const std::vector<std::vector<double>>& dWeights, const std::vector<double>& dBias, double learningRate) {
+    for (uint64_t i = 0; i < layerOutputSize; ++i) {
+        for (uint64_t j = 0; j < layerInputSize; ++j) {
+            weights[i][j] -= learningRate * dWeights[i][j];
+        }
+
+        bias[i] -= learningRate * dBias[i];
+    }
+}
+
+void Layer::commitToWeights(double learningRate) {
+    if (numProcessedSamples == 0) {
+        return;
+    }
+
+    for (uint64_t i = 0; i < layerOutputSize; ++i) {
+        for (uint64_t j = 0; j < layerInputSize; ++j) {
+            accumulatedDWeights[i][j] /= numProcessedSamples;
+        }
+
+        accumulatedDBias[i] /= numProcessedSamples;
+    }
+
+    updateParameters(accumulatedDWeights, accumulatedDBias, learningRate);
+
+    for (uint64_t i = 0; i < layerOutputSize; ++i) {
+        for (uint64_t j = 0; j < layerInputSize; ++j) {
+            accumulatedDWeights[i][j] = 0.0;
+        }
+
+        accumulatedDBias[i] = 0.0;
+    }
+
+    numProcessedSamples = 0;
+}
+
 uint64_t Layer::getId() const {
     return id;
 }
